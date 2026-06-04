@@ -1,4 +1,4 @@
-﻿Imports System.IO
+Imports System.IO
 Imports System.IO.Compression
 Imports System.Globalization
 Imports System.Security.Principal
@@ -117,8 +117,8 @@ Public Class Form1
     Private txtBkProtocol1 As TextBox, txtBkProtocol2 As TextBox, txtBkProtocol3 As TextBox
     Private WithEvents btnBkProtocol1 As Button, btnBkProtocol2 As Button, btnBkProtocol3 As Button
     Private WithEvents btnBkHWInfo As Button
-    Private WithEvents btnBkHWInfoClip As Button
     Private txtBkHWInfo As TextBox
+    Private chkBkProtocols As CheckBox
     Private txtBkRawValues As TextBox
     Private WithEvents btnBkRawValues As Button
     Private WithEvents btnBkMetrokey As Button
@@ -779,6 +779,9 @@ Public Class Form1
         btnDuplexCalculate = New Button() With {.Text = "Calculate", .Location = New Point(10, 300), .Size = New Size(100, 30), .Font = normalFont, .Enabled = False}
         btnDuplexClear = New Button() With {.Text = "Clear", .Location = New Point(120, 300), .Size = New Size(80, 30), .Font = normalFont}
 
+        Dim btnCopyIntegers As New Button() With {.Text = "M1 >> M2 (integers)", .Location = New Point(545, 300), .Size = New Size(140, 30), .Font = normalFont}
+        AddHandler btnCopyIntegers.Click, AddressOf btnCopyIntegers_Click
+
         Dim grpMode As New GroupBox() With {.Text = "Mode", .Location = New Point(220, 288), .Size = New Size(310, 45), .Font = New Font("Segoe UI", 9, FontStyle.Bold)}
         radDuplex = New RadioButton() With {.Text = "DUPLEX (split +/- half)", .Location = New Point(10, 17), .Size = New Size(170, 22), .Font = normalFont, .Checked = True}
         radUnterfloor = New RadioButton() With {.Text = "UNTERFLOOR (to reference)", .Location = New Point(180, 17), .Size = New Size(120, 22), .Font = normalFont}
@@ -802,7 +805,7 @@ Public Class Form1
                                      txtM2_B2_X, txtM2_B2_Y, txtM2_B2_Z, txtM2_B3_X, txtM2_B3_Y, txtM2_B3_Z})
 
         ' === ASSEMBLE ===
-        tabDuplex.Controls.AddRange({grpChecklist, grpM1, grpM2, btnDuplexCalculate, btnDuplexClear, grpMode, grpResults, grpDetails})
+        tabDuplex.Controls.AddRange({grpChecklist, grpM1, grpM2, btnDuplexCalculate, btnDuplexClear, btnCopyIntegers, grpMode, grpResults, grpDetails})
         TabControl1.TabPages.Add(tabDuplex)
     End Sub
 
@@ -1035,6 +1038,30 @@ Public Class Form1
         For Each tb In duplexCoordFields : tb.Text = "" : Next
         lblDuplexResult1.Text = "Machine 1:  --" : lblDuplexResult2.Text = "Machine 2:  --"
         lblDuplexWarning.Text = "" : lblDuplexDetails.Text = ""
+    End Sub
+
+    Private Sub btnCopyIntegers_Click(sender As Object, e As EventArgs)
+        ' Copy integer part (up to and including decimal point) from M1 fields to M2 fields
+        CopyIntegerPart(txtM1_B2_X, txtM2_B2_X)
+        CopyIntegerPart(txtM1_B2_Y, txtM2_B2_Y)
+        CopyIntegerPart(txtM1_B2_Z, txtM2_B2_Z)
+        CopyIntegerPart(txtM1_B3_X, txtM2_B3_X)
+        CopyIntegerPart(txtM1_B3_Y, txtM2_B3_Y)
+        CopyIntegerPart(txtM1_B3_Z, txtM2_B3_Z)
+        ' Set focus to first M2 field so operator can start typing decimals
+        txtM2_B2_X.Focus()
+        txtM2_B2_X.SelectionStart = txtM2_B2_X.Text.Length
+    End Sub
+
+    Private Sub CopyIntegerPart(source As TextBox, target As TextBox)
+        Dim val As String = source.Text.Trim().Replace(",", ".")
+        If val = "" Then Return
+        Dim dotPos As Integer = val.IndexOf(".")
+        If dotPos >= 0 Then
+            target.Text = val.Substring(0, dotPos + 1)
+        Else
+            target.Text = val & "."
+        End If
     End Sub
 
     Private Function ParseCoord(text As String) As Double
@@ -1416,26 +1443,34 @@ Public Class Form1
         yPos += 123
 
         ' === OTHERS: PROTOCOLS ===
-        Dim grpPDF As New GroupBox() With {.Text = "5. Others / Protocols (PDF)", .Location = New Point(10, yPos), .Size = New Size(930, 110), .Font = bf}
-        Dim lblP1 As New Label() With {.Text = "PDF 1:", .Location = New Point(10, 22), .Size = New Size(45, 20), .Font = nf}
-        txtBkProtocol1 = New TextBox() With {.Location = New Point(60, 20), .Size = New Size(745, 22), .Font = nf}
-        btnBkProtocol1 = New Button() With {.Text = "...", .Location = New Point(810, 19), .Size = New Size(35, 25), .Font = nf}
-        Dim lblP2 As New Label() With {.Text = "PDF 2:", .Location = New Point(10, 52), .Size = New Size(45, 20), .Font = nf}
-        txtBkProtocol2 = New TextBox() With {.Location = New Point(60, 50), .Size = New Size(745, 22), .Font = nf}
-        btnBkProtocol2 = New Button() With {.Text = "...", .Location = New Point(810, 49), .Size = New Size(35, 25), .Font = nf}
-        Dim lblP3 As New Label() With {.Text = "PDF 3:", .Location = New Point(10, 82), .Size = New Size(45, 20), .Font = nf}
-        txtBkProtocol3 = New TextBox() With {.Location = New Point(60, 80), .Size = New Size(745, 22), .Font = nf}
-        btnBkProtocol3 = New Button() With {.Text = "...", .Location = New Point(810, 79), .Size = New Size(35, 25), .Font = nf}
-        grpPDF.Controls.AddRange({lblP1, txtBkProtocol1, btnBkProtocol1, lblP2, txtBkProtocol2, btnBkProtocol2, lblP3, txtBkProtocol3, btnBkProtocol3})
+        Dim grpPDF As New GroupBox() With {.Text = "5. Others / Protocols (PDF)", .Location = New Point(10, yPos), .Size = New Size(930, 130), .Font = bf}
+        chkBkProtocols = New CheckBox() With {.Text = "Protocols are ready for upload", .Location = New Point(10, 20), .Size = New Size(250, 22), .Font = nf}
+        AddHandler chkBkProtocols.CheckedChanged, Sub(s, ev)
+                                                       txtBkProtocol1.Enabled = chkBkProtocols.Checked
+                                                       txtBkProtocol2.Enabled = chkBkProtocols.Checked
+                                                       txtBkProtocol3.Enabled = chkBkProtocols.Checked
+                                                       btnBkProtocol1.Enabled = chkBkProtocols.Checked
+                                                       btnBkProtocol2.Enabled = chkBkProtocols.Checked
+                                                       btnBkProtocol3.Enabled = chkBkProtocols.Checked
+                                                   End Sub
+        Dim lblP1 As New Label() With {.Text = "PDF 1:", .Location = New Point(10, 48), .Size = New Size(45, 20), .Font = nf}
+        txtBkProtocol1 = New TextBox() With {.Location = New Point(60, 46), .Size = New Size(745, 22), .Font = nf, .Enabled = False}
+        btnBkProtocol1 = New Button() With {.Text = "...", .Location = New Point(810, 45), .Size = New Size(35, 25), .Font = nf, .Enabled = False}
+        Dim lblP2 As New Label() With {.Text = "PDF 2:", .Location = New Point(10, 78), .Size = New Size(45, 20), .Font = nf}
+        txtBkProtocol2 = New TextBox() With {.Location = New Point(60, 76), .Size = New Size(745, 22), .Font = nf, .Enabled = False}
+        btnBkProtocol2 = New Button() With {.Text = "...", .Location = New Point(810, 75), .Size = New Size(35, 25), .Font = nf, .Enabled = False}
+        Dim lblP3 As New Label() With {.Text = "PDF 3:", .Location = New Point(10, 108), .Size = New Size(45, 20), .Font = nf}
+        txtBkProtocol3 = New TextBox() With {.Location = New Point(60, 106), .Size = New Size(745, 22), .Font = nf, .Enabled = False}
+        btnBkProtocol3 = New Button() With {.Text = "...", .Location = New Point(810, 105), .Size = New Size(35, 25), .Font = nf, .Enabled = False}
+        grpPDF.Controls.AddRange({chkBkProtocols, lblP1, txtBkProtocol1, btnBkProtocol1, lblP2, txtBkProtocol2, btnBkProtocol2, lblP3, txtBkProtocol3, btnBkProtocol3})
         pnlBkScroll.Controls.Add(grpPDF)
-        yPos += 118
+        yPos += 138
 
         ' === OTHERS: HARDWAREINFO ===
-        Dim grpHW As New GroupBox() With {.Text = "6. Others / Hardwareinfo (optional image)", .Location = New Point(10, yPos), .Size = New Size(930, 55), .Font = bf}
-        txtBkHWInfo = New TextBox() With {.Location = New Point(10, 22), .Size = New Size(650, 22), .Font = nf, .ReadOnly = True}
-        btnBkHWInfoClip = New Button() With {.Text = "Paste clipboard", .Location = New Point(670, 21), .Size = New Size(100, 25), .Font = nf}
-        btnBkHWInfo = New Button() With {.Text = "Browse", .Location = New Point(780, 21), .Size = New Size(60, 25), .Font = nf}
-        grpHW.Controls.AddRange({txtBkHWInfo, btnBkHWInfoClip, btnBkHWInfo})
+        Dim grpHW As New GroupBox() With {.Text = "6. Others / Hardwareinfo (optional txt or file)", .Location = New Point(10, yPos), .Size = New Size(930, 55), .Font = bf}
+        txtBkHWInfo = New TextBox() With {.Location = New Point(10, 22), .Size = New Size(795, 22), .Font = nf}
+        btnBkHWInfo = New Button() With {.Text = "Browse", .Location = New Point(810, 21), .Size = New Size(60, 25), .Font = nf}
+        grpHW.Controls.AddRange({txtBkHWInfo, btnBkHWInfo})
         pnlBkScroll.Controls.Add(grpHW)
         yPos += 63
 
@@ -1663,20 +1698,11 @@ Public Class Form1
     End Sub
 
     Private Sub btnBkHWInfo_Click(sender As Object, e As EventArgs) Handles btnBkHWInfo.Click
-        BkBrowseFile(txtBkHWInfo, "Images|*.png;*.jpg;*.bmp|All files|*.*")
+        BkBrowseFile(txtBkHWInfo, "Text files|*.txt|All files|*.*")
     End Sub
 
     Private Sub btnBkMetrokey_Click(sender As Object, e As EventArgs) Handles btnBkMetrokey.Click
         BkBrowseFile(txtBkMetrokey, "Images|*.png;*.jpg;*.bmp|All files|*.*")
-    End Sub
-
-    Private Sub btnBkHWInfoClip_Click(sender As Object, e As EventArgs) Handles btnBkHWInfoClip.Click
-        If Clipboard.ContainsImage() Then
-            txtBkHWInfo.Text = "<CLIPBOARD IMAGE>"
-            lblBkStatus.Text = "Hardware info image captured from clipboard"
-        Else
-            MessageBox.Show("No image found in clipboard. Copy a screenshot first.", "No Image", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-        End If
     End Sub
 
     Private Sub btnBkMetrokeyClip_Click(sender As Object, e As EventArgs) Handles btnBkMetrokeyClip.Click
@@ -1736,122 +1762,160 @@ Public Class Form1
     ' //////////////////////////////////////////////////////////////////
     ' //////////////////////////////////////////////////////////////////
 
+    ' Class to hold file entries for the review grid
+    Private Class BkFileEntry
+        Public Property Include As Boolean = True
+        Public Property Category As String = ""
+        Public Property SourcePath As String = ""
+        Public Property DestRelPath As String = ""
+        Public Property SizeStr As String = ""
+        Public Property Warning As String = ""
+    End Class
+
     Private Sub btnBkReview_Click(sender As Object, e As EventArgs) Handles btnBkReview.Click
-        ' === VALIDATE ALL FIELDS ===
-        Dim warnings As New List(Of String)
+        ' === VALIDATE ===
         Dim errors As New List(Of String)
 
-        ' OS
         If String.IsNullOrWhiteSpace(txtBkOS.Text) Then errors.Add("OS info is empty")
-
-        ' Quartis
         If cmbBkQuartis.SelectedItem Is Nothing AndAlso cmbBkQuartis.Text = "" Then errors.Add("Quartis version not selected")
 
-        ' Firmware
-        If String.IsNullOrWhiteSpace(txtBkFirmware.Text) Then
-            errors.Add("Firmware file not specified")
-        ElseIf Not File.Exists(txtBkFirmware.Text) Then
-            errors.Add("Firmware file not found: " & txtBkFirmware.Text)
-        Else
-            Dim fwSize As Long = New FileInfo(txtBkFirmware.Text).Length
-            If fwSize < 500000 OrElse fwSize > 10000000 Then warnings.Add("Firmware size " & (fwSize / 1024 / 1024).ToString("F1") & "MB - expected 0.5-10MB")
-        End If
+        ' Controller files
+        If String.IsNullOrWhiteSpace(txtBkFirmware.Text) Then errors.Add("Firmware not specified")
+        If String.IsNullOrWhiteSpace(txtBkWPDat.Text) Then errors.Add("WPDat not specified")
+        If String.IsNullOrWhiteSpace(txtBkCompensation.Text) Then errors.Add("CAA compensation not specified")
+        If String.IsNullOrWhiteSpace(txtBkKMGArchive.Text) Then errors.Add("KMG Archive not specified")
 
-        ' WPDat
-        If String.IsNullOrWhiteSpace(txtBkWPDat.Text) Then
-            errors.Add("WPDat file not specified")
-        ElseIf Not File.Exists(txtBkWPDat.Text) Then
-            errors.Add("WPDat file not found: " & txtBkWPDat.Text)
-        Else
-            Dim wpSize As Long = New FileInfo(txtBkWPDat.Text).Length
-            If wpSize > 50000 Then warnings.Add("WPDat size " & (wpSize / 1024).ToString("F0") & "KB - expected under 50KB")
-        End If
-
-        ' Head cal (optional)
-        If Not String.IsNullOrWhiteSpace(txtBkHeadCal.Text) Then
-            If Not File.Exists(txtBkHeadCal.Text) Then
-                errors.Add("Head cal file not found: " & txtBkHeadCal.Text)
-            Else
-                Dim hcInfo As New FileInfo(txtBkHeadCal.Text)
-                If hcInfo.Length > 5000 Then warnings.Add("Head cal size " & (hcInfo.Length / 1024).ToString("F1") & "KB - expected under 5KB")
-                If hcInfo.LastWriteTime > DateTime.Now.AddYears(-1) Then warnings.Add("Head cal file is less than 1 year old (" & hcInfo.LastWriteTime.ToShortDateString() & ") - unusual")
+        ' Protocols: only required if toggle is on
+        If chkBkProtocols.Checked Then
+            If String.IsNullOrWhiteSpace(txtBkProtocol1.Text) AndAlso
+               String.IsNullOrWhiteSpace(txtBkProtocol2.Text) AndAlso
+               String.IsNullOrWhiteSpace(txtBkProtocol3.Text) Then
+                errors.Add("Protocols enabled but no PDF uploaded")
             End If
         End If
 
-        ' CAA compensation
-        If String.IsNullOrWhiteSpace(txtBkCompensation.Text) Then
-            errors.Add("CAA compensation file not specified")
-        ElseIf Not File.Exists(txtBkCompensation.Text) Then
-            errors.Add("CAA compensation file not found: " & txtBkCompensation.Text)
-        Else
-            Dim caaInfo As New FileInfo(txtBkCompensation.Text)
-            If caaInfo.Length > 30000 Then warnings.Add("CAA file size " & (caaInfo.Length / 1024).ToString("F0") & "KB - expected under 30KB")
-            If caaInfo.LastWriteTime < DateTime.Now.AddDays(-2) Then warnings.Add("CAA compensation is " & (DateTime.Now - caaInfo.LastWriteTime).Days & " days old - suspiciously old (expected < 2 days)")
-        End If
-
-        ' KMG Archive
-        If String.IsNullOrWhiteSpace(txtBkKMGArchive.Text) Then
-            errors.Add("KMG Archive folder not specified")
-        ElseIf Not Directory.Exists(txtBkKMGArchive.Text) Then
-            errors.Add("KMG Archive folder not found")
-        End If
-
-        ' Protocols (at least 2 required)
-        If String.IsNullOrWhiteSpace(txtBkProtocol1.Text) Then errors.Add("Protocol PDF 1 not specified")
-        If String.IsNullOrWhiteSpace(txtBkProtocol2.Text) Then errors.Add("Protocol PDF 2 not specified")
-        ' PDF 3 is optional
-
-        ' System database
-        If Not String.IsNullOrWhiteSpace(txtBkSysDB.Text) AndAlso Not File.Exists(txtBkSysDB.Text) Then
-            warnings.Add("System database file not found: " & txtBkSysDB.Text)
-        End If
-
-        ' === BUILD REVIEW MESSAGE ===
-        Dim review As String = "=== BACKUP REVIEW ===" & vbCrLf & vbCrLf
-        review &= "OS: " & txtBkOS.Text & vbCrLf
-        review &= "Software: " & If(cmbBkQuartis.SelectedItem IsNot Nothing, cmbBkQuartis.SelectedItem.ToString(), cmbBkQuartis.Text) & vbCrLf
-        review &= "Firmware: " & txtBkFirmware.Text & vbCrLf
-        review &= "WPDat: " & txtBkWPDat.Text & vbCrLf
-        review &= "Head cal: " & If(String.IsNullOrWhiteSpace(txtBkHeadCal.Text), "(none)", txtBkHeadCal.Text) & vbCrLf
-        review &= "CAA comp: " & txtBkCompensation.Text & vbCrLf
-        review &= "KMG Archive: " & txtBkKMGArchive.Text & vbCrLf
-        review &= "Protocol 1: " & txtBkProtocol1.Text & vbCrLf
-        review &= "Protocol 2: " & txtBkProtocol2.Text & vbCrLf
-        review &= "Protocol 3: " & If(String.IsNullOrWhiteSpace(txtBkProtocol3.Text), "(none)", txtBkProtocol3.Text) & vbCrLf
-        review &= "HW Info: " & If(String.IsNullOrWhiteSpace(txtBkHWInfo.Text), "(skip)", txtBkHWInfo.Text) & vbCrLf
-        review &= "Raw Values: " & If(String.IsNullOrWhiteSpace(txtBkRawValues.Text), "(skip)", txtBkRawValues.Text) & vbCrLf
-        review &= "Metrokey: " & If(String.IsNullOrWhiteSpace(txtBkMetrokey.Text), "(skip)", txtBkMetrokey.Text) & vbCrLf
-        review &= "Quartis Settings: " & If(String.IsNullOrWhiteSpace(txtBkQuartisSettings.Text), "(skip)", txtBkQuartisSettings.Text) & vbCrLf
-        review &= "System DB: " & If(String.IsNullOrWhiteSpace(txtBkSysDB.Text), "(skip)", txtBkSysDB.Text) & vbCrLf
-
         If errors.Count > 0 Then
-            review &= vbCrLf & "=== ERRORS (must fix) ===" & vbCrLf
-            For Each errMsg In errors
-                review &= "  X  " & errMsg & vbCrLf
-            Next
-        End If
-
-        If warnings.Count > 0 Then
-            review &= vbCrLf & "=== WARNINGS ===" & vbCrLf
-            For Each wrn In warnings
-                review &= "  !  " & wrn & vbCrLf
-            Next
-        End If
-
-        lblBkWarnings.Text = String.Join(" | ", warnings)
-
-        If errors.Count > 0 Then
-            MessageBox.Show(review & vbCrLf & "Fix errors before creating backup.", "Review - ERRORS FOUND", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Cannot proceed:" & vbCrLf & vbCrLf & String.Join(vbCrLf, errors), "Validation Errors", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Return
         End If
 
-        If warnings.Count > 0 Then
-            Dim warnResult As DialogResult = MessageBox.Show(review & vbCrLf & "There are warnings. Continue anyway?", "Review - WARNINGS", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
-            If warnResult <> DialogResult.Yes Then Return
-        Else
-            Dim confirmResult As DialogResult = MessageBox.Show(review & vbCrLf & "Everything looks good. Create backup?", "Review - OK", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
-            If confirmResult <> DialogResult.Yes Then Return
+        ' === COLLECT ALL FILES ===
+        Dim files As New List(Of BkFileEntry)
+
+        ' Single files
+        BkAddFile(files, "Controller", txtBkFirmware.Text, "Controller", 500000, 10000000, "Expected 0.5-10MB")
+        BkAddFile(files, "Controller", txtBkWPDat.Text, "Controller", 0, 50000, "Expected under 50KB")
+        If Not String.IsNullOrWhiteSpace(txtBkHeadCal.Text) Then
+            BkAddFile(files, "Controller", txtBkHeadCal.Text, "Controller", 0, 5000, "Expected under 5KB")
+            ' Head cal age check
+            If File.Exists(txtBkHeadCal.Text) Then
+                Dim hcAge = DateTime.Now - New FileInfo(txtBkHeadCal.Text).LastWriteTime
+                If hcAge.TotalDays < 365 Then
+                    files(files.Count - 1).Warning = "Less than 1 year old - unusual"
+                End If
+            End If
         End If
+        BkAddFile(files, "Corrections", txtBkCompensation.Text, "Corrections", 0, 30000, "Expected under 30KB")
+        If File.Exists(txtBkCompensation.Text) Then
+            Dim caaAge = DateTime.Now - New FileInfo(txtBkCompensation.Text).LastWriteTime
+            If caaAge.TotalDays > 2 Then
+                files(files.Count - 1).Warning = caaAge.Days & " days old - suspiciously old"
+            End If
+        End If
+
+        ' KMG Archive folder
+        Dim kmgFolderName As String = If(radBkITICheck.Checked, "ITIcheck", "WMaccept")
+        If Directory.Exists(txtBkKMGArchive.Text) Then
+            BkAddFolder(files, kmgFolderName, txtBkKMGArchive.Text, kmgFolderName)
+        End If
+
+        ' Protocols
+        If chkBkProtocols.Checked Then
+            If Not String.IsNullOrWhiteSpace(txtBkProtocol1.Text) Then BkAddFile(files, "Protocols", txtBkProtocol1.Text, "Others\Protocols")
+            If Not String.IsNullOrWhiteSpace(txtBkProtocol2.Text) Then BkAddFile(files, "Protocols", txtBkProtocol2.Text, "Others\Protocols")
+            If Not String.IsNullOrWhiteSpace(txtBkProtocol3.Text) Then BkAddFile(files, "Protocols", txtBkProtocol3.Text, "Others\Protocols")
+        End If
+
+        ' HW Info
+        If Not String.IsNullOrWhiteSpace(txtBkHWInfo.Text) Then BkAddFile(files, "Hardwareinfo", txtBkHWInfo.Text, "Others\Hardwareinfo")
+
+        ' Raw values
+        If Not String.IsNullOrWhiteSpace(txtBkRawValues.Text) AndAlso Directory.Exists(txtBkRawValues.Text) Then
+            BkAddFolder(files, "Raw values", txtBkRawValues.Text, "Others\Raw values")
+        End If
+
+        ' Metrokey
+        If Not String.IsNullOrWhiteSpace(txtBkMetrokey.Text) Then
+            If txtBkMetrokey.Text = "<CLIPBOARD IMAGE>" Then
+                files.Add(New BkFileEntry With {.Category = "Metrokey", .SourcePath = "<CLIPBOARD>", .DestRelPath = "Others\Metrokey\metrokey.png", .SizeStr = "clipboard"})
+            Else
+                BkAddFile(files, "Metrokey", txtBkMetrokey.Text, "Others\Metrokey")
+            End If
+        End If
+
+        ' Quartis settings (files only)
+        If Not String.IsNullOrWhiteSpace(txtBkQuartisSettings.Text) AndAlso Directory.Exists(txtBkQuartisSettings.Text) Then
+            For Each f In Directory.GetFiles(txtBkQuartisSettings.Text)
+                BkAddFile(files, "Quartis settings", f, "Others\Quartis settings")
+            Next
+        End If
+
+        ' System database
+        If Not String.IsNullOrWhiteSpace(txtBkSysDB.Text) Then BkAddFile(files, "System database", txtBkSysDB.Text, "Others\System database")
+
+        ' === SHOW REVIEW FORM ===
+        Dim reviewForm As New Form() With {
+            .Text = "BackupER - Review Files",
+            .Size = New Size(950, 600),
+            .StartPosition = FormStartPosition.CenterParent,
+            .MinimizeBox = False,
+            .MaximizeBox = False,
+            .FormBorderStyle = FormBorderStyle.FixedDialog
+        }
+
+        Dim dgv As New DataGridView() With {
+            .Location = New Point(10, 10),
+            .Size = New Size(910, 480),
+            .AllowUserToAddRows = False,
+            .AllowUserToDeleteRows = False,
+            .AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+            .SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            .MultiSelect = False
+        }
+
+        Dim colInclude As New DataGridViewCheckBoxColumn() With {.Name = "Include", .HeaderText = "Include", .Width = 50}
+        Dim colCategory As New DataGridViewTextBoxColumn() With {.Name = "Category", .HeaderText = "Category", .Width = 100, .ReadOnly = True}
+        Dim colFile As New DataGridViewTextBoxColumn() With {.Name = "FileName", .HeaderText = "File", .Width = 350, .ReadOnly = True}
+        Dim colSize As New DataGridViewTextBoxColumn() With {.Name = "Size", .HeaderText = "Size", .Width = 80, .ReadOnly = True}
+        Dim colWarn As New DataGridViewTextBoxColumn() With {.Name = "Warning", .HeaderText = "Warning", .Width = 300, .ReadOnly = True}
+        dgv.Columns.AddRange({colInclude, colCategory, colFile, colSize, colWarn})
+
+        For Each fe In files
+            Dim rowIdx As Integer = dgv.Rows.Add(fe.Include, fe.Category, Path.GetFileName(fe.SourcePath), fe.SizeStr, fe.Warning)
+            dgv.Rows(rowIdx).Tag = fe
+            If fe.Warning <> "" Then dgv.Rows(rowIdx).DefaultCellStyle.ForeColor = Color.OrangeRed
+            If fe.SourcePath <> "<CLIPBOARD>" AndAlso Not File.Exists(fe.SourcePath) Then
+                dgv.Rows(rowIdx).DefaultCellStyle.ForeColor = Color.Red
+                dgv.Rows(rowIdx).Cells("Warning").Value = "FILE NOT FOUND"
+            End If
+        Next
+
+        Dim lblCount As New Label() With {.Text = $"{files.Count} files collected", .Location = New Point(10, 500), .Size = New Size(300, 20)}
+        Dim btnCreate As New Button() With {.Text = "CREATE BACKUP", .Location = New Point(700, 500), .Size = New Size(140, 35), .Font = New Font("Segoe UI", 10, FontStyle.Bold), .DialogResult = DialogResult.OK}
+        Dim btnCancel As New Button() With {.Text = "Cancel", .Location = New Point(600, 500), .Size = New Size(80, 35), .DialogResult = DialogResult.Cancel}
+
+        reviewForm.Controls.AddRange({dgv, lblCount, btnCreate, btnCancel})
+        reviewForm.AcceptButton = btnCreate
+        reviewForm.CancelButton = btnCancel
+
+        If reviewForm.ShowDialog() <> DialogResult.OK Then Return
+
+        ' Read back include state from grid
+        For i As Integer = 0 To dgv.Rows.Count - 1
+            Dim fe As BkFileEntry = CType(dgv.Rows(i).Tag, BkFileEntry)
+            fe.Include = CBool(dgv.Rows(i).Cells("Include").Value)
+        Next
+        reviewForm.Dispose()
 
         ' === ASK FOR DESTINATION ===
         Dim destDlg As New FolderBrowserDialog() With {.Description = "Select destination folder for backup"}
@@ -1863,85 +1927,38 @@ Public Class Form1
             Dim destRoot As String = Path.Combine(destDlg.SelectedPath, mainFolder)
             Directory.CreateDirectory(destRoot)
 
-            ' Controller subfolder
-            Dim ctrlDir As String = Path.Combine(destRoot, "Controller")
-            Directory.CreateDirectory(ctrlDir)
-            If File.Exists(txtBkFirmware.Text) Then File.Copy(txtBkFirmware.Text, Path.Combine(ctrlDir, Path.GetFileName(txtBkFirmware.Text)), True)
-            If File.Exists(txtBkWPDat.Text) Then File.Copy(txtBkWPDat.Text, Path.Combine(ctrlDir, Path.GetFileName(txtBkWPDat.Text)), True)
-            If Not String.IsNullOrWhiteSpace(txtBkHeadCal.Text) AndAlso File.Exists(txtBkHeadCal.Text) Then
-                File.Copy(txtBkHeadCal.Text, Path.Combine(ctrlDir, Path.GetFileName(txtBkHeadCal.Text)), True)
-            End If
+            ' Always create all subfolders even if empty
+            Directory.CreateDirectory(Path.Combine(destRoot, "Controller"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Corrections"))
+            Directory.CreateDirectory(Path.Combine(destRoot, kmgFolderName))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others\Protocols"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others\Hardwareinfo"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others\Raw values"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others\Metrokey"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others\Quartis settings"))
+            Directory.CreateDirectory(Path.Combine(destRoot, "Others\System database"))
 
-            ' Corrections subfolder
-            Dim corrDir As String = Path.Combine(destRoot, "Corrections")
-            Directory.CreateDirectory(corrDir)
-            If File.Exists(txtBkCompensation.Text) Then File.Copy(txtBkCompensation.Text, Path.Combine(corrDir, Path.GetFileName(txtBkCompensation.Text)), True)
-
-            ' KMG Archive -> named ITIcheck or WMaccept
-            Dim kmgFolderName As String = If(radBkITICheck.Checked, "ITIcheck", "WMaccept")
-            If Directory.Exists(txtBkKMGArchive.Text) Then
-                BkCopyDirectory(txtBkKMGArchive.Text, Path.Combine(destRoot, kmgFolderName))
-            End If
-
-            ' Others
-            Dim othersDir As String = Path.Combine(destRoot, "Others")
-            Directory.CreateDirectory(othersDir)
-
-            ' Protocols (inside Others)
-            Dim protoDir As String = Path.Combine(othersDir, "Protocols")
-            Directory.CreateDirectory(protoDir)
-            If File.Exists(txtBkProtocol1.Text) Then File.Copy(txtBkProtocol1.Text, Path.Combine(protoDir, Path.GetFileName(txtBkProtocol1.Text)), True)
-            If File.Exists(txtBkProtocol2.Text) Then File.Copy(txtBkProtocol2.Text, Path.Combine(protoDir, Path.GetFileName(txtBkProtocol2.Text)), True)
-            If Not String.IsNullOrWhiteSpace(txtBkProtocol3.Text) AndAlso File.Exists(txtBkProtocol3.Text) Then
-                File.Copy(txtBkProtocol3.Text, Path.Combine(protoDir, Path.GetFileName(txtBkProtocol3.Text)), True)
-            End If
-
-            ' Hardwareinfo
-            Dim hwDir As String = Path.Combine(othersDir, "Hardwareinfo")
-            Directory.CreateDirectory(hwDir)
-            If txtBkHWInfo.Text = "<CLIPBOARD IMAGE>" Then
-                If Clipboard.ContainsImage() Then
-                    Clipboard.GetImage().Save(Path.Combine(hwDir, "hwinfo.png"), System.Drawing.Imaging.ImageFormat.Png)
+            Dim copiedCount As Integer = 0
+            For Each fe In files
+                If Not fe.Include Then Continue For
+                If fe.SourcePath = "<CLIPBOARD>" Then
+                    ' Metrokey clipboard image
+                    If Clipboard.ContainsImage() Then
+                        Dim clipDest As String = Path.Combine(destRoot, fe.DestRelPath)
+                        Directory.CreateDirectory(Path.GetDirectoryName(clipDest))
+                        Clipboard.GetImage().Save(clipDest, System.Drawing.Imaging.ImageFormat.Png)
+                        copiedCount += 1
+                    End If
+                ElseIf File.Exists(fe.SourcePath) Then
+                    Dim destPath As String = Path.Combine(destRoot, fe.DestRelPath)
+                    Directory.CreateDirectory(Path.GetDirectoryName(destPath))
+                    File.Copy(fe.SourcePath, destPath, True)
+                    copiedCount += 1
                 End If
-            ElseIf Not String.IsNullOrWhiteSpace(txtBkHWInfo.Text) AndAlso File.Exists(txtBkHWInfo.Text) Then
-                File.Copy(txtBkHWInfo.Text, Path.Combine(hwDir, Path.GetFileName(txtBkHWInfo.Text)), True)
-            End If
+            Next
 
-            ' Raw values
-            Dim rawDir As String = Path.Combine(othersDir, "Raw values")
-            Directory.CreateDirectory(rawDir)
-            If Not String.IsNullOrWhiteSpace(txtBkRawValues.Text) AndAlso Directory.Exists(txtBkRawValues.Text) Then
-                BkCopyDirectory(txtBkRawValues.Text, rawDir)
-            End If
-
-            ' Metrokey
-            Dim mkDir As String = Path.Combine(othersDir, "Metrokey")
-            Directory.CreateDirectory(mkDir)
-            If txtBkMetrokey.Text = "<CLIPBOARD IMAGE>" Then
-                If Clipboard.ContainsImage() Then
-                    Clipboard.GetImage().Save(Path.Combine(mkDir, "metrokey.png"), System.Drawing.Imaging.ImageFormat.Png)
-                End If
-            ElseIf Not String.IsNullOrWhiteSpace(txtBkMetrokey.Text) AndAlso File.Exists(txtBkMetrokey.Text) Then
-                File.Copy(txtBkMetrokey.Text, Path.Combine(mkDir, Path.GetFileName(txtBkMetrokey.Text)), True)
-            End If
-
-            ' Quartis settings (files only, no subfolders)
-            Dim qsDir As String = Path.Combine(othersDir, "Quartis settings")
-            Directory.CreateDirectory(qsDir)
-            If Not String.IsNullOrWhiteSpace(txtBkQuartisSettings.Text) AndAlso Directory.Exists(txtBkQuartisSettings.Text) Then
-                For Each f As String In Directory.GetFiles(txtBkQuartisSettings.Text)
-                    File.Copy(f, Path.Combine(qsDir, Path.GetFileName(f)), True)
-                Next
-            End If
-
-            ' System database
-            Dim sdbDir As String = Path.Combine(othersDir, "System database")
-            Directory.CreateDirectory(sdbDir)
-            If Not String.IsNullOrWhiteSpace(txtBkSysDB.Text) AndAlso File.Exists(txtBkSysDB.Text) Then
-                File.Copy(txtBkSysDB.Text, Path.Combine(sdbDir, Path.GetFileName(txtBkSysDB.Text)), True)
-            End If
-
-            ' === GENERATE info.txt WITH FILE MANIFEST AND MD5 CHECKSUMS ===
+            ' === GENERATE info.txt WITH MANIFEST ===
             Dim infoContent As New System.Text.StringBuilder()
             infoContent.AppendLine("========================================")
             infoContent.AppendLine("  CALIBRATION BACKUP INFO")
@@ -1950,6 +1967,7 @@ Public Class Form1
             infoContent.AppendLine("OS: " & txtBkOS.Text)
             infoContent.AppendLine("Software: " & If(cmbBkQuartis.SelectedItem IsNot Nothing, cmbBkQuartis.SelectedItem.ToString(), cmbBkQuartis.Text))
             infoContent.AppendLine("Check software: " & kmgFolderName)
+            infoContent.AppendLine("Protocols included: " & If(chkBkProtocols.Checked, "Yes", "No - to be added later"))
             infoContent.AppendLine("Backup date: " & DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))
             infoContent.AppendLine("Backup created by: " & Environment.UserName & " on " & Environment.MachineName)
             infoContent.AppendLine()
@@ -1958,9 +1976,7 @@ Public Class Form1
             infoContent.AppendLine("========================================")
             infoContent.AppendLine()
 
-            ' Walk entire backup tree and compute MD5 for every file
             For Each filePath As String In Directory.GetFiles(destRoot, "*", SearchOption.AllDirectories)
-                ' Skip info.txt itself (we're still writing it)
                 If Path.GetFileName(filePath).ToLower() = "info.txt" Then Continue For
                 Dim relativePath As String = filePath.Substring(destRoot.Length + 1)
                 Dim md5Hash As String = BkComputeMD5(filePath)
@@ -1974,11 +1990,41 @@ Public Class Form1
 
             File.WriteAllText(Path.Combine(destRoot, "info.txt"), infoContent.ToString())
 
-            lblBkStatus.Text = "Backup created successfully at: " & destRoot
-            MessageBox.Show("Backup created successfully!" & vbCrLf & destRoot, "BackupER Complete", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            lblBkStatus.Text = $"Backup created: {copiedCount} files at {destRoot}"
+            MessageBox.Show($"Backup created successfully!{vbCrLf}{copiedCount} files copied to:{vbCrLf}{destRoot}", "BackupER Complete", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Catch ex As Exception
             MessageBox.Show("Backup error: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
+    End Sub
+
+    Private Sub BkAddFile(files As List(Of BkFileEntry), category As String, sourcePath As String, destFolder As String, Optional minSize As Long = -1, Optional maxSize As Long = -1, Optional sizeNote As String = "")
+        If String.IsNullOrWhiteSpace(sourcePath) Then Return
+        Dim fe As New BkFileEntry() With {.Category = category, .SourcePath = sourcePath, .DestRelPath = Path.Combine(destFolder, Path.GetFileName(sourcePath))}
+        If File.Exists(sourcePath) Then
+            Dim sz As Long = New FileInfo(sourcePath).Length
+            fe.SizeStr = If(sz > 1000000, (sz / 1024.0 / 1024.0).ToString("F1") & " MB", (sz / 1024.0).ToString("F0") & " KB")
+            If minSize >= 0 AndAlso sz < minSize Then fe.Warning = "Too small. " & sizeNote
+            If maxSize >= 0 AndAlso sz > maxSize Then fe.Warning = "Too large. " & sizeNote
+        Else
+            fe.SizeStr = "N/A"
+            fe.Warning = "File not found"
+        End If
+        files.Add(fe)
+    End Sub
+
+    Private Sub BkAddFolder(files As List(Of BkFileEntry), category As String, sourceFolder As String, destFolder As String)
+        If Not Directory.Exists(sourceFolder) Then Return
+        For Each f In Directory.GetFiles(sourceFolder, "*", SearchOption.AllDirectories)
+            Dim relInSource As String = f.Substring(sourceFolder.Length).TrimStart(Path.DirectorySeparatorChar)
+            Dim fe As New BkFileEntry() With {
+                .Category = category,
+                .SourcePath = f,
+                .DestRelPath = Path.Combine(destFolder, relInSource)
+            }
+            Dim sz As Long = New FileInfo(f).Length
+            fe.SizeStr = If(sz > 1000000, (sz / 1024.0 / 1024.0).ToString("F1") & " MB", (sz / 1024.0).ToString("F0") & " KB")
+            files.Add(fe)
+        Next
     End Sub
 
     Private Sub BkCopyDirectory(sourceDir As String, destDir As String)
