@@ -26,29 +26,29 @@ Partial Class Form1
         PictureBox2 = New PictureBox()
         Label6 = New Label()
         TabPage2 = New TabPage()
-        PictureBox1 = New PictureBox()
-        Button2 = New Button()
-        Button3 = New Button()
-        NumericUpDown1 = New NumericUpDown()
-        Label1 = New Label()
-        NumericUpDown2 = New NumericUpDown()
-        Label2 = New Label()
-        Label3 = New Label()
-        Button4 = New Button()
-        Label4 = New Label()
-        Label5 = New Label()
-        DataGridView1 = New DataGridView()
-        position = New DataGridViewTextBoxColumn()
-        point = New DataGridViewTextBoxColumn()
         PictureBox3 = New PictureBox()
+        DataGridView1 = New DataGridView()
+        point = New DataGridViewTextBoxColumn()
+        position = New DataGridViewTextBoxColumn()
+        Label5 = New Label()
+        Label4 = New Label()
+        Button4 = New Button()
+        Label3 = New Label()
+        Label2 = New Label()
+        NumericUpDown2 = New NumericUpDown()
+        Label1 = New Label()
+        NumericUpDown1 = New NumericUpDown()
+        Button3 = New Button()
+        Button2 = New Button()
+        PictureBox1 = New PictureBox()
         TabControl1 = New TabControl()
         CType(PictureBox2, ComponentModel.ISupportInitialize).BeginInit()
         TabPage2.SuspendLayout()
-        CType(PictureBox1, ComponentModel.ISupportInitialize).BeginInit()
-        CType(NumericUpDown1, ComponentModel.ISupportInitialize).BeginInit()
-        CType(NumericUpDown2, ComponentModel.ISupportInitialize).BeginInit()
-        CType(DataGridView1, ComponentModel.ISupportInitialize).BeginInit()
         CType(PictureBox3, ComponentModel.ISupportInitialize).BeginInit()
+        CType(DataGridView1, ComponentModel.ISupportInitialize).BeginInit()
+        CType(NumericUpDown2, ComponentModel.ISupportInitialize).BeginInit()
+        CType(NumericUpDown1, ComponentModel.ISupportInitialize).BeginInit()
+        CType(PictureBox1, ComponentModel.ISupportInitialize).BeginInit()
         TabControl1.SuspendLayout()
         SuspendLayout()
         ' 
@@ -66,12 +66,12 @@ Partial Class Form1
         ' Label6
         ' 
         Label6.AutoSize = True
-        Label6.Font = New Font("Segoe UI", 18.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        Label6.Font = New Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         Label6.Location = New Point(179, 22)
         Label6.Name = "Label6"
-        Label6.Size = New Size(216, 32)
+        Label6.Size = New Size(226, 32)
         Label6.TabIndex = 2
-        Label6.Text = "Service toolkit 1.01"
+        Label6.Text = "Service toolkit 1.21 n"
         ' 
         ' TabPage2
         ' 
@@ -96,106 +96,13 @@ Partial Class Form1
         TabPage2.Text = "Ball doctor"
         TabPage2.UseVisualStyleBackColor = True
         ' 
-        ' PictureBox1
+        ' PictureBox3
         ' 
-        PictureBox1.Image = My.Resources.Resources.doctor_crystal_ball_isolated_whi1
-        PictureBox1.InitialImage = My.Resources.Resources.doctor_crystal_ball_isolated_whi1
-        PictureBox1.Location = New Point(782, 33)
-        PictureBox1.Name = "PictureBox1"
-        PictureBox1.Size = New Size(165, 115)
-        PictureBox1.TabIndex = 0
-        PictureBox1.TabStop = False
-        ' 
-        ' Button2
-        ' 
-        Button2.Font = New Font("Segoe UI", 12.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        Button2.Location = New Point(20, 47)
-        Button2.Name = "Button2"
-        Button2.Size = New Size(196, 53)
-        Button2.TabIndex = 1
-        Button2.Text = "Load Measurement file"
-        Button2.UseVisualStyleBackColor = True
-        ' 
-        ' Button3
-        ' 
-        Button3.Font = New Font("Segoe UI", 12.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        Button3.Location = New Point(20, 133)
-        Button3.Name = "Button3"
-        Button3.Size = New Size(196, 53)
-        Button3.TabIndex = 2
-        Button3.Text = "Load etalon file"
-        Button3.UseVisualStyleBackColor = True
-        ' 
-        ' NumericUpDown1
-        ' 
-        NumericUpDown1.Location = New Point(233, 77)
-        NumericUpDown1.Name = "NumericUpDown1"
-        NumericUpDown1.Size = New Size(33, 23)
-        NumericUpDown1.TabIndex = 3
-        NumericUpDown1.Value = New Decimal(New Integer() {3, 0, 0, 0})
-        ' 
-        ' Label1
-        ' 
-        Label1.AutoSize = True
-        Label1.Location = New Point(233, 25)
-        Label1.Name = "Label1"
-        Label1.Size = New Size(69, 15)
-        Label1.TabIndex = 4
-        Label1.Text = "Parameters:"
-        ' 
-        ' NumericUpDown2
-        ' 
-        NumericUpDown2.Location = New Point(233, 163)
-        NumericUpDown2.Name = "NumericUpDown2"
-        NumericUpDown2.Size = New Size(33, 23)
-        NumericUpDown2.TabIndex = 5
-        NumericUpDown2.Value = New Decimal(New Integer() {6, 0, 0, 0})
-        ' 
-        ' Label2
-        ' 
-        Label2.AutoSize = True
-        Label2.Location = New Point(233, 47)
-        Label2.Name = "Label2"
-        Label2.Size = New Size(77, 15)
-        Label2.TabIndex = 6
-        Label2.Text = "Spread in μm"
-        ' 
-        ' Label3
-        ' 
-        Label3.AutoSize = True
-        Label3.Location = New Point(233, 133)
-        Label3.Name = "Label3"
-        Label3.Size = New Size(121, 15)
-        Label3.TabIndex = 7
-        Label3.Text = "# of measurement 1+"
-        ' 
-        ' Button4
-        ' 
-        Button4.Font = New Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
-        Button4.Location = New Point(396, 62)
-        Button4.Name = "Button4"
-        Button4.Size = New Size(167, 124)
-        Button4.TabIndex = 8
-        Button4.Text = "Generate!"
-        Button4.UseVisualStyleBackColor = True
-        ' 
-        ' Label4
-        ' 
-        Label4.AutoSize = True
-        Label4.Location = New Point(20, 100)
-        Label4.Name = "Label4"
-        Label4.Size = New Size(41, 15)
-        Label4.TabIndex = 9
-        Label4.Text = "Label4"
-        ' 
-        ' Label5
-        ' 
-        Label5.AutoSize = True
-        Label5.Location = New Point(20, 189)
-        Label5.Name = "Label5"
-        Label5.Size = New Size(41, 15)
-        Label5.TabIndex = 10
-        Label5.Text = "Label5"
+        PictureBox3.Location = New Point(289, 222)
+        PictureBox3.Name = "PictureBox3"
+        PictureBox3.Size = New Size(658, 425)
+        PictureBox3.TabIndex = 12
+        PictureBox3.TabStop = False
         ' 
         ' DataGridView1
         ' 
@@ -208,24 +115,117 @@ Partial Class Form1
         DataGridView1.Size = New Size(247, 425)
         DataGridView1.TabIndex = 11
         ' 
-        ' position
-        ' 
-        position.HeaderText = "position"
-        position.Name = "position"
-        ' 
         ' point
         ' 
         point.HeaderText = "point"
         point.Name = "point"
         point.Resizable = DataGridViewTriState.False
         ' 
-        ' PictureBox3
+        ' position
         ' 
-        PictureBox3.Location = New Point(289, 222)
-        PictureBox3.Name = "PictureBox3"
-        PictureBox3.Size = New Size(658, 425)
-        PictureBox3.TabIndex = 12
-        PictureBox3.TabStop = False
+        position.HeaderText = "position"
+        position.Name = "position"
+        ' 
+        ' Label5
+        ' 
+        Label5.AutoSize = True
+        Label5.Location = New Point(20, 189)
+        Label5.Name = "Label5"
+        Label5.Size = New Size(41, 15)
+        Label5.TabIndex = 10
+        Label5.Text = "Label5"
+        ' 
+        ' Label4
+        ' 
+        Label4.AutoSize = True
+        Label4.Location = New Point(20, 100)
+        Label4.Name = "Label4"
+        Label4.Size = New Size(41, 15)
+        Label4.TabIndex = 9
+        Label4.Text = "Label4"
+        ' 
+        ' Button4
+        ' 
+        Button4.Font = New Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
+        Button4.Location = New Point(396, 62)
+        Button4.Name = "Button4"
+        Button4.Size = New Size(167, 124)
+        Button4.TabIndex = 8
+        Button4.Text = "Generate!"
+        Button4.UseVisualStyleBackColor = True
+        ' 
+        ' Label3
+        ' 
+        Label3.AutoSize = True
+        Label3.Location = New Point(233, 133)
+        Label3.Name = "Label3"
+        Label3.Size = New Size(121, 15)
+        Label3.TabIndex = 7
+        Label3.Text = "# of measurement 1+"
+        ' 
+        ' Label2
+        ' 
+        Label2.AutoSize = True
+        Label2.Location = New Point(233, 47)
+        Label2.Name = "Label2"
+        Label2.Size = New Size(77, 15)
+        Label2.TabIndex = 6
+        Label2.Text = "Spread in μm"
+        ' 
+        ' NumericUpDown2
+        ' 
+        NumericUpDown2.Location = New Point(233, 163)
+        NumericUpDown2.Name = "NumericUpDown2"
+        NumericUpDown2.Size = New Size(33, 23)
+        NumericUpDown2.TabIndex = 5
+        NumericUpDown2.Value = New Decimal(New Integer() {6, 0, 0, 0})
+        ' 
+        ' Label1
+        ' 
+        Label1.AutoSize = True
+        Label1.Location = New Point(233, 25)
+        Label1.Name = "Label1"
+        Label1.Size = New Size(69, 15)
+        Label1.TabIndex = 4
+        Label1.Text = "Parameters:"
+        ' 
+        ' NumericUpDown1
+        ' 
+        NumericUpDown1.Location = New Point(233, 77)
+        NumericUpDown1.Name = "NumericUpDown1"
+        NumericUpDown1.Size = New Size(33, 23)
+        NumericUpDown1.TabIndex = 3
+        NumericUpDown1.Value = New Decimal(New Integer() {3, 0, 0, 0})
+        ' 
+        ' Button3
+        ' 
+        Button3.Font = New Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        Button3.Location = New Point(20, 133)
+        Button3.Name = "Button3"
+        Button3.Size = New Size(196, 53)
+        Button3.TabIndex = 2
+        Button3.Text = "Load etalon file"
+        Button3.UseVisualStyleBackColor = True
+        ' 
+        ' Button2
+        ' 
+        Button2.Font = New Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        Button2.Location = New Point(20, 47)
+        Button2.Name = "Button2"
+        Button2.Size = New Size(196, 53)
+        Button2.TabIndex = 1
+        Button2.Text = "Load Measurement file"
+        Button2.UseVisualStyleBackColor = True
+        ' 
+        ' PictureBox1
+        ' 
+        PictureBox1.Image = My.Resources.Resources.doctor_crystal_ball_isolated_whi1
+        PictureBox1.InitialImage = My.Resources.Resources.doctor_crystal_ball_isolated_whi1
+        PictureBox1.Location = New Point(782, 33)
+        PictureBox1.Name = "PictureBox1"
+        PictureBox1.Size = New Size(165, 115)
+        PictureBox1.TabIndex = 0
+        PictureBox1.TabStop = False
         ' 
         ' TabControl1
         ' 
@@ -238,7 +238,7 @@ Partial Class Form1
         ' 
         ' Form1
         ' 
-        AutoScaleDimensions = New SizeF(7.0F, 15.0F)
+        AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         ClientSize = New Size(999, 761)
         Controls.Add(Label6)
@@ -250,11 +250,11 @@ Partial Class Form1
         CType(PictureBox2, ComponentModel.ISupportInitialize).EndInit()
         TabPage2.ResumeLayout(False)
         TabPage2.PerformLayout()
-        CType(PictureBox1, ComponentModel.ISupportInitialize).EndInit()
-        CType(NumericUpDown1, ComponentModel.ISupportInitialize).EndInit()
-        CType(NumericUpDown2, ComponentModel.ISupportInitialize).EndInit()
-        CType(DataGridView1, ComponentModel.ISupportInitialize).EndInit()
         CType(PictureBox3, ComponentModel.ISupportInitialize).EndInit()
+        CType(DataGridView1, ComponentModel.ISupportInitialize).EndInit()
+        CType(NumericUpDown2, ComponentModel.ISupportInitialize).EndInit()
+        CType(NumericUpDown1, ComponentModel.ISupportInitialize).EndInit()
+        CType(PictureBox1, ComponentModel.ISupportInitialize).EndInit()
         TabControl1.ResumeLayout(False)
         ResumeLayout(False)
         PerformLayout()
